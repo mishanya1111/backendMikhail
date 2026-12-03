@@ -2,7 +2,7 @@ import { NestFactory } from '@nestjs/core';
 import { FastifyAdapter, NestFastifyApplication } from '@nestjs/platform-fastify';
 import compression from '@fastify/compress';
 import fastifyCookie from '@fastify/cookie';
-import { ValidationPipe } from '@nestjs/common';
+import { Logger, ValidationPipe } from '@nestjs/common';
 import { initializeTransactionalContext, StorageDriver } from 'typeorm-transactional';
 
 import { AppModule } from './core/app/app.module';
@@ -45,6 +45,8 @@ async function bootstrap() {
   const port = configService.get('PORT');
 
   await app.listen(port);
+
+  Logger.log(`Application is running on port ${port}`, 'Bootstrap');
 }
 
 bootstrap();
