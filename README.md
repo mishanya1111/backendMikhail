@@ -1,3 +1,5 @@
+# hello it`s me Mario
+
 # Backend Template
 
 NestJS backend project template. HTTP kernel is **Fastify** (`@nestjs/platform-fastify`), not Express — use Fastify plugins and types (`NestFastifyApplication`, `app.register(...)`) in `src/main.ts`. Compression (`@fastify/compress`) and cookies (`@fastify/cookie`) are already registered.
@@ -49,20 +51,20 @@ CLI uses `src/database/data-source.ts`. At runtime, Nest uses the DataSource fro
 
 ## Libraries
 
-| Purpose       | Library                  |
-|---------------|--------------------------|
-| HTTP          | Fastify (`@nestjs/platform-fastify`) |
-| Validation    | Joi                      |
-| ORM           | TypeORM (`@nestjs/typeorm`) |
-| Database      | PostgreSQL (`pg`)        |
+| Purpose    | Library                              |
+| ---------- | ------------------------------------ |
+| HTTP       | Fastify (`@nestjs/platform-fastify`) |
+| Validation | Joi                                  |
+| ORM        | TypeORM (`@nestjs/typeorm`)          |
+| Database   | PostgreSQL (`pg`)                    |
 
 ## Core Modules
 
 | Purpose       | Module           |
-|---------------|-----------------|
-| Configuration | `ConfigModule`  |
+| ------------- | ---------------- |
+| Configuration | `ConfigModule`   |
 | Database      | `DatabaseModule` |
-| Health Check  | `HealthModule`  |
+| Health Check  | `HealthModule`   |
 
 ## Adding a Module
 
