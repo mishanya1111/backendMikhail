@@ -1,6 +1,6 @@
 export interface Config {
   PORT: number;
-  NODE_ENV: 'development' | 'production';
+  NODE_ENV: 'development' | 'production' | 'test';
 
   /**
    * Cookie secret
@@ -17,6 +17,34 @@ export interface Config {
    */
   THROTTLE_GLOBAL_TTL?: number;
   THROTTLE_GLOBAL_LIMIT?: number;
+  THROTTLE_REGISTER_TTL?: number;
+  THROTTLE_REGISTER_LIMIT?: number;
+
+  /**
+   * Auth & Registration options
+   */
+  AUTH_REGISTER_CONFIRMATION_ENABLED?: boolean;
+  AUTH_REGISTER_CONFIRMATION_METHOD?: 'otp' | 'magic_link';
+  AUTH_MAGIC_LINK_HMAC_SECRET: string;
+  AUTH_CONFIRMATION_TTL_SECONDS?: number;
+  AUTH_RESEND_COOLDOWN_SECONDS?: number;
+
+  /**
+   * Login, JWT and email challenge.
+   * Access, refresh, challenge and audit keys must be distinct and at least 32 bytes.
+   */
+  JWT_ACCESS_SECRET: string;
+  JWT_REFRESH_SECRET: string;
+  LOGIN_CHALLENGE_HMAC_KEY: string;
+  LOGIN_AUDIT_HMAC_KEY: string;
+  JWT_ISSUER: string;
+  JWT_AUDIENCE: string;
+  LOGIN_EMAIL_CONFIRMATION_ENABLED?: boolean;
+  LOGIN_EMAIL_CONFIRMATION_METHOD?: 'otp' | 'magic_link';
+  TRUSTED_FRONTEND_ORIGINS?: string;
+  SMTP_HOST: string;
+  SMTP_PORT: number;
+  SMTP_FROM: string;
 
   /**
    * PostgreSQL database options
