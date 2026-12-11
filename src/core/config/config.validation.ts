@@ -1,6 +1,16 @@
 import Joi from 'joi';
 
+import { authSecretsProblem } from './auth-secrets';
 import { Config } from './config.types';
+
+const secretSchema = Joi.string()
+  .required()
+  .custom((value: unknown, helpers) => {
+    if (typeof value !== 'string' || Buffer.byteLength(value, 'utf8') < 32) {
+      return helpers.error('string.min', { limit: 32 });
+    }
+    return value;
+  }, 'minimum 32 bytes');
 
 export const configValidationSchema = Joi.object<Config>({
   PORT: Joi.number().port().required(),
@@ -49,6 +59,25 @@ export const configValidationSchema = Joi.object<Config>({
     .default(60),
 
   /**
+   * Login, JWT and email challenge
+   */
+  JWT_ACCESS_SECRET: secretSchema,
+  JWT_REFRESH_SECRET: secretSchema,
+  LOGIN_CHALLENGE_HMAC_KEY: secretSchema,
+  LOGIN_AUDIT_HMAC_KEY: secretSchema,
+  JWT_ISSUER: Joi.string().min(1).required(),
+  JWT_AUDIENCE: Joi.string().min(1).required(),
+  LOGIN_EMAIL_CONFIRMATION_ENABLED: Joi.boolean().optional().default(false),
+  LOGIN_EMAIL_CONFIRMATION_METHOD: Joi.string()
+    .valid('otp', 'magic_link')
+    .optional()
+    .default('otp'),
+  TRUSTED_FRONTEND_ORIGINS: Joi.string().allow('').optional().default(''),
+  SMTP_HOST: Joi.string().min(1).required(),
+  SMTP_PORT: Joi.number().port().required(),
+  SMTP_FROM: Joi.string().min(3).required(),
+
+  /**
    * PostgreSQL database options
    */
   POSTGRES_HOST: Joi.string().hostname().required(),
@@ -59,4 +88,10 @@ export const configValidationSchema = Joi.object<Config>({
   POSTGRES_SYNCHRONIZE: Joi.boolean().optional().default(false),
   POSTGRES_LOGGING: Joi.boolean().optional().default(false),
   POSTGRES_MIGRATIONS_RUN: Joi.boolean().optional().default(false),
+}).custom((value: Config, helpers) => {
+  const problem = authSecretsProblem(value);
+  if (problem) {
+    return helpers.error('any.invalid', { message: problem });
+  }
+  return value;
 });

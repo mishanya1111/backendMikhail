@@ -19,6 +19,20 @@ export class UsersService {
     return this.usersRepository.findOne({ where: { id } });
   }
 
+  async findAuthState(id: string): Promise<Pick<User, 'id' | 'status'> | null> {
+    return this.usersRepository.findOne({
+      where: { id },
+      select: { id: true, status: true },
+    });
+  }
+
+  lockById(id: string): Promise<User | null> {
+    return this.usersRepository.findOne({
+      where: { id },
+      lock: { mode: 'pessimistic_write' },
+    });
+  }
+
   async createUser(params: {
     email: string;
     passwordHash: string;

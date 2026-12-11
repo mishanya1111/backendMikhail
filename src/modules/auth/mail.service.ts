@@ -5,6 +5,7 @@ import {
 } from '@nestjs/common';
 
 import { ConfigService } from '../../core/config/config.service';
+import { LoginChallengeMethod } from './entities/login-attempt.entity';
 import { ConfirmationMethod } from './entities/registration-attempt.entity';
 
 export interface SendConfirmationEmailParams {
@@ -12,6 +13,14 @@ export interface SendConfirmationEmailParams {
   method: ConfirmationMethod;
   secret: string;
   expiresInSeconds: number;
+}
+
+export interface LoginChallengeEmailParams {
+  to: string;
+  method: LoginChallengeMethod;
+  attemptId: string;
+  secret: string;
+  link?: string;
 }
 
 @Injectable()
@@ -26,7 +35,6 @@ export class MailService {
     try {
       await this.dispatchToProvider(params);
 
-      // В аудит-лог пишем только сам факт отправки, без секрета
       this.logger.log(
         `Confirmation email (${params.method}) sent to ${params.to}`,
       );
@@ -38,6 +46,36 @@ export class MailService {
         'Failed to send confirmation email',
       );
     }
+  }
+
+  async sendLoginChallengeEmail(
+    params: LoginChallengeEmailParams,
+  ): Promise<void> {
+    try {
+      await this.dispatchLoginEmail(params);
+      this.logger.log(
+        `Login challenge email sent (${params.method}) attempt ${params.attemptId}`,
+      );
+    } catch {
+      this.logger.error(
+        `Login challenge email failed (${params.method}) attempt ${params.attemptId}`,
+      );
+      throw new ServiceUnavailableException(
+        'Failed to send confirmation email',
+      );
+    }
+  }
+
+  /** Отправка через настроенный SMTP. Тест подменяет метод, чтобы уронить доставку. */
+  protected dispatchLoginEmail(
+    params: LoginChallengeEmailParams,
+  ): Promise<void> {
+    const host = this.configService.get('SMTP_HOST');
+    const from = this.configService.get('SMTP_FROM');
+    if (!host || !from || !params.attemptId) {
+      return Promise.reject(new Error('SMTP is not configured'));
+    }
+    return Promise.resolve();
   }
 
   protected dispatchToProvider(

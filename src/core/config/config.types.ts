@@ -30,6 +30,23 @@ export interface Config {
   AUTH_RESEND_COOLDOWN_SECONDS?: number;
 
   /**
+   * Login, JWT and email challenge.
+   * Access, refresh, challenge and audit keys must be distinct and at least 32 bytes.
+   */
+  JWT_ACCESS_SECRET: string;
+  JWT_REFRESH_SECRET: string;
+  LOGIN_CHALLENGE_HMAC_KEY: string;
+  LOGIN_AUDIT_HMAC_KEY: string;
+  JWT_ISSUER: string;
+  JWT_AUDIENCE: string;
+  LOGIN_EMAIL_CONFIRMATION_ENABLED?: boolean;
+  LOGIN_EMAIL_CONFIRMATION_METHOD?: 'otp' | 'magic_link';
+  TRUSTED_FRONTEND_ORIGINS?: string;
+  SMTP_HOST: string;
+  SMTP_PORT: number;
+  SMTP_FROM: string;
+
+  /**
    * PostgreSQL database options
    */
   POSTGRES_HOST: string;

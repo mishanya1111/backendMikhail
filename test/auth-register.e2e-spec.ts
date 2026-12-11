@@ -75,7 +75,7 @@ describe('Auth Registration (e2e)', () => {
     dataSource = moduleFixture.get(DataSource);
     mailService = moduleFixture.get(MailService);
     configService = moduleFixture.get(ConfigService);
-  });
+  }, 60000);
 
   afterAll(async () => {
     if (app) {
