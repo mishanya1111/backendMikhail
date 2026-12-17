@@ -29,6 +29,8 @@ export interface AuthAuditEntry {
   permission?: string;
   action?: string;
   policyVersion?: string;
+  entityType?: string;
+  entityId?: string;
 }
 
 @Injectable()
@@ -74,6 +76,12 @@ export class AuthAuditService {
     }
     if (entry.policyVersion) {
       payload.policyVersion = entry.policyVersion;
+    }
+    if (entry.entityType) {
+      payload.entityType = entry.entityType;
+    }
+    if (entry.entityId) {
+      payload.entityId = entry.entityId;
     }
 
     this.logger.log(JSON.stringify(payload));

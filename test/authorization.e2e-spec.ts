@@ -85,7 +85,7 @@ describe('Authorization (e2e)', () => {
 
   beforeEach(async () => {
     await dataSource.query(
-      'TRUNCATE TABLE "user_deletion_receipts", "rbac_assignments", "login_attempts", "registration_attempts", "users" RESTART IDENTITY CASCADE',
+      'TRUNCATE TABLE "user_deletion_receipts", "user_roles", "login_attempts", "registration_attempts", "users" RESTART IDENTITY CASCADE',
     );
   });
 
@@ -102,12 +102,12 @@ describe('Authorization (e2e)', () => {
 
   async function grant(userId: string, roleId: string): Promise<void> {
     await dataSource.query(
-      `INSERT INTO "rbac_assignments" ("user_id", "role_id") VALUES ($1, $2)
+      `INSERT INTO "user_roles" ("user_id", "role_id") VALUES ($1, $2)
        ON CONFLICT DO NOTHING`,
       [userId, roleId],
     );
     await dataSource.query(
-      `UPDATE "rbac_policy" SET "version" = "version" + 1 WHERE "id" = 1`,
+      `UPDATE "rbac_policy_state" SET "version" = "version" + 1 WHERE "id" = 1`,
     );
   }
 
@@ -306,7 +306,7 @@ describe('Authorization (e2e)', () => {
       .set('Cookie', cookie)
       .expect(204);
 
-    await dataSource.query(`DELETE FROM "rbac_policy"`);
+    await dataSource.query(`DELETE FROM "rbac_policy_state"`);
     try {
       const down = await request(app.getHttpServer())
         .get('/rbac/manage-check')
@@ -317,7 +317,7 @@ describe('Authorization (e2e)', () => {
       );
     } finally {
       await dataSource.query(
-        `INSERT INTO "rbac_policy" ("id", "version") VALUES (1, 1)`,
+        `INSERT INTO "rbac_policy_state" ("id", "version") VALUES (1, 1)`,
       );
     }
   });
@@ -339,7 +339,7 @@ describe('Authorization (e2e)', () => {
     const created = responseBody<{ id: string }>(res);
     const rows = await dataSource.query<{ name: string }[]>(
       `SELECT r."name" AS name
-       FROM "rbac_assignments" a
+       FROM "user_roles" a
        JOIN "rbac_roles" r ON r."id" = a."role_id"
        WHERE a."user_id" = $1`,
       [created.id],

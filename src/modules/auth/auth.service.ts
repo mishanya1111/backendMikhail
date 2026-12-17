@@ -67,7 +67,6 @@ export class AuthService {
         passwordHash,
         UserStatus.ACTIVE,
       );
-      await this.grantDefaultRole(user.id);
 
       this.logger.log(`User registered immediately as active: ${user.id}`);
 
@@ -80,7 +79,6 @@ export class AuthService {
 
     const { user, attempt, rawSecret, ttlSeconds, cooldownSeconds } =
       await this.createPendingRegistration(email, passwordHash);
-    await this.grantDefaultRole(user.id);
 
     this.logger.log(
       `User registered as pending (${user.id}), attempt ${attempt.id} (${attempt.method})`,
@@ -116,6 +114,11 @@ export class AuthService {
         passwordHash,
         status,
       });
+      if (status === UserStatus.ACTIVE) {
+        await this.moduleRef
+          .get(RbacAssignmentService, { strict: false })
+          .assignDefaultUserRole(user.id);
+      }
       return user;
     } catch (error) {
       if (this.isUniqueViolationError(error)) {
@@ -278,9 +281,9 @@ export class AuthService {
     consumedAt: Date,
   ): Promise<User> {
     await this.attemptsRepository.update({ id: attemptId }, { consumedAt });
-
-    // Примечание: когда появится модуль RBAC, назначение роли 'user' добавится сюда же
-    return this.usersService.activateUser(userId);
+    const user = await this.usersService.activateUser(userId);
+    await this.grantDefaultRole(user.id);
+    return user;
   }
 
   /**
@@ -399,6 +402,6 @@ export class AuthService {
   private async grantDefaultRole(userId: string): Promise<void> {
     await this.moduleRef
       .get(RbacAssignmentService, { strict: false })
-      .assignRoleByName(userId, 'user');
+      .assignDefaultUserRole(userId);
   }
 }

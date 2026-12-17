@@ -1,36 +1,40 @@
 import { Injectable } from '@nestjs/common';
-import { InjectDataSource } from '@nestjs/typeorm';
+import { InjectDataSource, InjectRepository } from '@nestjs/typeorm';
 import { createHmac, timingSafeEqual } from 'node:crypto';
-import { DataSource } from 'typeorm';
+import { DataSource, Repository } from 'typeorm';
+import { Transactional } from 'typeorm-transactional';
 
 import { ConfigService } from '../../core/config/config.service';
+import { RbacPolicyState, RbacRole, UserRole } from './entities/rbac.entity';
 
 @Injectable()
 export class RbacAssignmentService {
   constructor(
-    @InjectDataSource()
-    private readonly dataSource: DataSource,
+    @InjectRepository(RbacRole)
+    private readonly roles: Repository<RbacRole>,
+    @InjectRepository(UserRole)
+    private readonly userRoles: Repository<UserRole>,
+    @InjectRepository(RbacPolicyState)
+    private readonly policy: Repository<RbacPolicyState>,
   ) {}
 
-  async assignRoleByName(userId: string, roleName: string): Promise<void> {
-    await this.dataSource.transaction(async (manager) => {
-      const roles = await manager.query<{ id: string }[]>(
-        `SELECT "id" FROM "rbac_roles" WHERE "name" = $1`,
-        [roleName],
-      );
-      if (roles.length === 0) {
-        throw new Error(`Role ${roleName} is not configured`);
-      }
-
-      await manager.query(
-        `INSERT INTO "rbac_assignments" ("user_id", "role_id") VALUES ($1, $2)
-         ON CONFLICT ("user_id", "role_id") DO NOTHING`,
-        [userId, roles[0].id],
-      );
-      await manager.query(
-        `UPDATE "rbac_policy" SET "version" = "version" + 1 WHERE "id" = 1`,
-      );
+  /**
+   * Назначает роль user, если её ещё нет, и поднимает версию в текущей транзакции.
+   */
+  @Transactional()
+  async assignDefaultUserRole(userId: string): Promise<void> {
+    const role = await this.roles.findOne({ where: { name: 'user' } });
+    if (!role) {
+      return;
+    }
+    const existing = await this.userRoles.findOne({
+      where: { userId, roleId: role.id },
     });
+    if (existing) {
+      return;
+    }
+    await this.userRoles.insert({ userId, roleId: role.id });
+    await this.policy.increment({ id: 1 }, 'version', 1);
   }
 }
 
@@ -42,6 +46,7 @@ export class DeletionReceiptService {
     private readonly configService: ConfigService,
   ) {}
 
+  /** Сверяет секрет квитанции с HMAC, сохранённым для этого пользователя. */
   async matches(userId: string, secret: string): Promise<boolean> {
     const rows = await this.dataSource.query<{ secret_hash: string }[]>(
       `SELECT "secret_hash" FROM "user_deletion_receipts" WHERE "user_id" = $1`,

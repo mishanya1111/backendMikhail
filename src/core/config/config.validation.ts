@@ -76,6 +76,11 @@ export const configValidationSchema = Joi.object<Config>({
   SMTP_HOST: Joi.string().min(1).required(),
   SMTP_PORT: Joi.number().port().required(),
   SMTP_FROM: Joi.string().min(3).required(),
+  RBAC_BOOTSTRAP_ADMIN_USER_ID: Joi.string()
+    .guid({ version: 'uuidv4' })
+    .allow('')
+    .optional()
+    .default(''),
 
   /**
    * PostgreSQL database options

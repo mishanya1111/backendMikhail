@@ -46,6 +46,8 @@ export interface Config {
   SMTP_PORT: number;
   SMTP_FROM: string;
 
+  RBAC_BOOTSTRAP_ADMIN_USER_ID?: string;
+
   /**
    * PostgreSQL database options
    */

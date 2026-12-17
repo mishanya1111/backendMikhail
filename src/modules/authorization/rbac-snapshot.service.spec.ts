@@ -26,7 +26,7 @@ describe('RbacSnapshotService', () => {
         }
         const manager = {
           query: jest.fn((sql: string) => {
-            if (sql.includes('rbac_assignments')) {
+            if (sql.includes('user_roles')) {
               return Promise.resolve(rows.grants);
             }
             return Promise.resolve(rows.pairs);
@@ -39,6 +39,7 @@ describe('RbacSnapshotService', () => {
     const instance = new RbacSnapshotService(
       dataSource as unknown as DataSource,
       audit as unknown as AuthAuditService,
+      { ensureInitialPolicy: jest.fn(() => Promise.resolve()) } as never,
     );
 
     return Object.assign(instance, {
