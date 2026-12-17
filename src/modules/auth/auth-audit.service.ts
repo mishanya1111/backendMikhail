@@ -16,8 +16,19 @@ export interface AuthAuditEntry {
     | 'user_inactive'
     | 'database'
     | 'smtp'
-    | 'signature';
+    | 'signature'
+    | 'permission_denied'
+    | 'ownership_denied'
+    | 'csrf_rejected'
+    | 'users'
+    | 'rbac_version'
+    | 'rbac_snapshot'
+    | 'route_configuration';
   limit?: 'ip' | 'email_ip' | 'send';
+  operation?: string;
+  permission?: string;
+  action?: string;
+  policyVersion?: string;
 }
 
 @Injectable()
@@ -51,6 +62,18 @@ export class AuthAuditService {
     }
     if (entry.limit) {
       payload.limit = entry.limit;
+    }
+    if (entry.operation) {
+      payload.operation = entry.operation;
+    }
+    if (entry.permission) {
+      payload.permission = entry.permission;
+    }
+    if (entry.action) {
+      payload.action = entry.action;
+    }
+    if (entry.policyVersion) {
+      payload.policyVersion = entry.policyVersion;
     }
 
     this.logger.log(JSON.stringify(payload));

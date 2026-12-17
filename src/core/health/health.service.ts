@@ -7,6 +7,8 @@ import {
 
 import { authSecretsProblem } from '@/core/config/auth-secrets';
 import { ConfigService } from '@/core/config/config.service';
+import { RbacSnapshotService } from '@/modules/authorization/rbac-snapshot.service';
+import { RouteDeclarationService } from '@/modules/authorization/route-declaration.service';
 
 @Injectable()
 export class HealthService {
@@ -14,6 +16,8 @@ export class HealthService {
     private readonly healthCheckService: HealthCheckService,
     private readonly healthIndicatorService: HealthIndicatorService,
     private readonly configService: ConfigService,
+    private readonly routes: RouteDeclarationService,
+    private readonly rbac: RbacSnapshotService,
   ) {}
 
   getEmptyResponse(): HealthCheckResult {
@@ -24,7 +28,11 @@ export class HealthService {
   }
 
   checkHealth() {
-    return this.healthCheckService.check([() => this.checkAuthSecrets()]);
+    return this.healthCheckService.check([
+      () => this.checkAuthSecrets(),
+      () => this.checkRoutes(),
+      () => this.checkRbac(),
+    ]);
   }
 
   private checkAuthSecrets() {
@@ -44,6 +52,22 @@ export class HealthService {
       return indicator.down('invalid auth configuration');
     }
 
+    return indicator.up();
+  }
+
+  private checkRoutes() {
+    const indicator = this.healthIndicatorService.check('route_declarations');
+    if (!this.routes.isValid()) {
+      return indicator.down('invalid route declarations');
+    }
+    return indicator.up();
+  }
+
+  private checkRbac() {
+    const indicator = this.healthIndicatorService.check('rbac_snapshot');
+    if (!this.rbac.isReady()) {
+      return indicator.down('rbac snapshot unavailable');
+    }
     return indicator.up();
   }
 }

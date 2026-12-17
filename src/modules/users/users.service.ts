@@ -53,4 +53,8 @@ export class UsersService {
     );
     return this.usersRepository.findOneOrFail({ where: { id: userId } });
   }
+
+  async deleteById(id: string): Promise<void> {
+    await this.usersRepository.delete({ id });
+  }
 }

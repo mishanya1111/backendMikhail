@@ -6,6 +6,7 @@ import {
   Injectable,
   Logger,
 } from '@nestjs/common';
+import { ModuleRef } from '@nestjs/core';
 import { InjectRepository } from '@nestjs/typeorm';
 import { IsNull, QueryFailedError, Repository } from 'typeorm';
 import { Transactional } from 'typeorm-transactional';
@@ -22,6 +23,7 @@ import {
   RegistrationAttempt,
 } from './entities/registration-attempt.entity';
 import { MailService } from '../../core/mail/mail.service';
+import { RbacAssignmentService } from '../authorization/rbac-assignment.service';
 
 const MAX_OTP_ATTEMPTS = 5;
 
@@ -36,6 +38,7 @@ export class AuthService {
     private readonly cryptoService: AuthCryptoService,
     private readonly mailService: MailService,
     private readonly configService: ConfigService,
+    private readonly moduleRef: ModuleRef,
   ) {}
 
   /**
@@ -64,6 +67,7 @@ export class AuthService {
         passwordHash,
         UserStatus.ACTIVE,
       );
+      await this.grantDefaultRole(user.id);
 
       this.logger.log(`User registered immediately as active: ${user.id}`);
 
@@ -76,6 +80,7 @@ export class AuthService {
 
     const { user, attempt, rawSecret, ttlSeconds, cooldownSeconds } =
       await this.createPendingRegistration(email, passwordHash);
+    await this.grantDefaultRole(user.id);
 
     this.logger.log(
       `User registered as pending (${user.id}), attempt ${attempt.id} (${attempt.method})`,
@@ -106,12 +111,12 @@ export class AuthService {
     status: UserStatus,
   ): Promise<User> {
     try {
-      // Примечание: когда появится модуль RBAC, назначение роли 'user' добавится сюда же
-      return await this.usersService.createUser({
+      const user = await this.usersService.createUser({
         email,
         passwordHash,
         status,
       });
+      return user;
     } catch (error) {
       if (this.isUniqueViolationError(error)) {
         this.logger.warn(
@@ -389,5 +394,11 @@ export class AuthService {
       return driverError?.code === '23505';
     }
     return false;
+  }
+
+  private async grantDefaultRole(userId: string): Promise<void> {
+    await this.moduleRef
+      .get(RbacAssignmentService, { strict: false })
+      .assignRoleByName(userId, 'user');
   }
 }
