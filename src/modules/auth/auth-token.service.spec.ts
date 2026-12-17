@@ -1,6 +1,6 @@
 import { ConfigService } from '../../core/config/config.service';
 import { AuthTokenService } from './auth-token.service';
-import { signHs256 } from './jwt-hs256';
+import { signHs256 } from '../../core/jwt/jwt-hs256';
 
 const ACCESS = 'a'.repeat(32);
 const REFRESH = 'b'.repeat(32);

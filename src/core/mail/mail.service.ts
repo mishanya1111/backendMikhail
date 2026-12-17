@@ -4,20 +4,20 @@ import {
   ServiceUnavailableException,
 } from '@nestjs/common';
 
-import { ConfigService } from '../../core/config/config.service';
-import { LoginChallengeMethod } from './entities/login-attempt.entity';
-import { ConfirmationMethod } from './entities/registration-attempt.entity';
+import { ConfigService } from '../config/config.service';
+
+export type MailChallengeMethod = 'otp' | 'magic_link';
 
 export interface SendConfirmationEmailParams {
   to: string;
-  method: ConfirmationMethod;
+  method: MailChallengeMethod;
   secret: string;
   expiresInSeconds: number;
 }
 
 export interface LoginChallengeEmailParams {
   to: string;
-  method: LoginChallengeMethod;
+  method: MailChallengeMethod;
   attemptId: string;
   secret: string;
   link?: string;
@@ -83,7 +83,7 @@ export class MailService {
   ): Promise<void> {
     if (this.configService.get('NODE_ENV') === 'development') {
       const payload =
-        params.method === ConfirmationMethod.OTP
+        params.method === 'otp'
           ? `OTP code: ${params.secret}`
           : `Magic link token: ${params.secret}`;
 

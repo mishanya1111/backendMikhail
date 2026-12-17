@@ -1,6 +1,7 @@
 import { Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
 
+import { MailModule } from '../../core/mail/mail.module';
 import { UsersModule } from '../users/users.module';
 import { AccessAuthGuard } from './access-auth.guard';
 import { AuthController } from './auth.controller';
@@ -14,19 +15,18 @@ import { LoginAttempt } from './entities/login-attempt.entity';
 import { RegistrationAttempt } from './entities/registration-attempt.entity';
 import { LoginFailureLimitService } from './login-failure-limit.service';
 import { LoginService } from './login.service';
-import { MailService } from './mail.service';
 import { SessionService } from './session.service';
 
 @Module({
   imports: [
     TypeOrmModule.forFeature([RegistrationAttempt, LoginAttempt]),
     UsersModule,
+    MailModule,
   ],
   controllers: [AuthController],
   providers: [
     AuthService,
     AuthCryptoService,
-    MailService,
     AuthTokenService,
     AuthAuditService,
     LoginFailureLimitService,

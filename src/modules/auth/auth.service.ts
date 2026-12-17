@@ -21,7 +21,7 @@ import {
   ConfirmationMethod,
   RegistrationAttempt,
 } from './entities/registration-attempt.entity';
-import { MailService } from './mail.service';
+import { MailService } from '../../core/mail/mail.service';
 
 const MAX_OTP_ATTEMPTS = 5;
 

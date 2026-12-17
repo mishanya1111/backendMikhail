@@ -22,7 +22,7 @@ import {
 import {
   MailService,
   SendConfirmationEmailParams,
-} from '../src/modules/auth/mail.service';
+} from '../src/core/mail/mail.service';
 import { User, UserStatus } from '../src/modules/users/entities/user.entity';
 
 interface PublicUserBody {

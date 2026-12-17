@@ -27,7 +27,7 @@ import { AuthCryptoService } from '../src/modules/auth/auth-crypto.service';
 import {
   LoginChallengeEmailParams,
   MailService,
-} from '../src/modules/auth/mail.service';
+} from '../src/core/mail/mail.service';
 import { LoginAttempt } from '../src/modules/auth/entities/login-attempt.entity';
 import { LoginFailureLimitService } from '../src/modules/auth/login-failure-limit.service';
 import { AuthModule } from '../src/modules/auth/auth.module';

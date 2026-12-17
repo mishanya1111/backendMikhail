@@ -7,7 +7,7 @@ import {
   REFRESH_TTL_SECONDS,
 } from './auth.constants';
 import { TokenSignFailedError } from './auth.errors';
-import { signHs256, verifyHs256 } from './jwt-hs256';
+import { signHs256, verifyHs256 } from '../../core/jwt/jwt-hs256';
 
 export type TokenUse = 'access' | 'refresh';
 

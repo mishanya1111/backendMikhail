@@ -13,7 +13,7 @@ import { AuthTokenService } from './auth-token.service';
 import { LoginAttempt } from './entities/login-attempt.entity';
 import { LoginFailureLimitService } from './login-failure-limit.service';
 import { LoginService } from './login.service';
-import { MailService } from './mail.service';
+import { MailService } from '../../core/mail/mail.service';
 import { Repository } from 'typeorm';
 
 const activeUser = {

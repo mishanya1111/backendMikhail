@@ -37,7 +37,7 @@ import {
   LoginChallengeMethod,
 } from './entities/login-attempt.entity';
 import { LoginFailureLimitService } from './login-failure-limit.service';
-import { MailService } from './mail.service';
+import { MailService } from '../../core/mail/mail.service';
 import { isPersistenceFailure } from './persistence.error';
 
 export interface AuthHttpContext {
