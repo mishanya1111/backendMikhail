@@ -35,6 +35,7 @@ export class CsrfGuard implements CanActivate {
         event: 'csrf_rejected',
         result: 'rejected',
         requestId: String(req.id),
+        category: 'csrf_rejected',
       });
       throw csrfRejected();
     }

@@ -30,7 +30,10 @@ import { CsrfGuard } from './csrf.guard';
 import { LoginService } from './login.service';
 import { SessionService } from './session.service';
 
+import { Public } from '../authorization/operation.declaration';
+
 @Controller('auth')
+@Public()
 @UseGuards(CsrfGuard, ThrottlerGuard)
 export class AuthController {
   constructor(

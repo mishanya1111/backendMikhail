@@ -22,6 +22,7 @@ function validConfig(): Config {
     SMTP_HOST: 'localhost',
     SMTP_PORT: 1025,
     SMTP_FROM: 'noreply@localhost',
+    PUBLIC_API_BASE_URL: 'https://localhost:3007',
     POSTGRES_HOST: 'localhost',
     POSTGRES_PORT: 5432,
     POSTGRES_USER: 'postgres',

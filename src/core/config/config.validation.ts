@@ -76,6 +76,23 @@ export const configValidationSchema = Joi.object<Config>({
   SMTP_HOST: Joi.string().min(1).required(),
   SMTP_PORT: Joi.number().port().required(),
   SMTP_FROM: Joi.string().min(3).required(),
+  RBAC_BOOTSTRAP_ADMIN_USER_ID: Joi.string()
+    .guid({ version: 'uuidv4' })
+    .allow('')
+    .optional()
+    .default(''),
+
+  PUBLIC_API_BASE_URL: Joi.string()
+    .uri({ scheme: ['https'] })
+    .required(),
+  PHOTO_STORAGE: Joi.string().valid('local', 's3').optional(),
+  PHOTO_LOCAL_DIR: Joi.string().min(1).optional().default('var/photos'),
+  S3_ENDPOINT: Joi.string().uri().allow('').optional().default(''),
+  S3_REGION: Joi.string().allow('').optional().default(''),
+  S3_BUCKET: Joi.string().allow('').optional().default(''),
+  S3_ACCESS_KEY_ID: Joi.string().allow('').optional().default(''),
+  S3_SECRET_ACCESS_KEY: Joi.string().allow('').optional().default(''),
+  S3_FORCE_PATH_STYLE: Joi.boolean().optional().default(true),
 
   /**
    * PostgreSQL database options
@@ -93,5 +110,42 @@ export const configValidationSchema = Joi.object<Config>({
   if (problem) {
     return helpers.error('any.invalid', { message: problem });
   }
+
+  const storageProblem = photoStorageProblem(value);
+  if (storageProblem) {
+    return helpers.error('any.invalid', { message: storageProblem });
+  }
+
   return value;
 });
+
+function photoStorageProblem(value: Config): string | null {
+  const storage =
+    value.PHOTO_STORAGE ?? (value.NODE_ENV === 'production' ? 's3' : 'local');
+
+  if (value.NODE_ENV === 'production' && storage !== 's3') {
+    return 'Production photo storage must be S3-compatible';
+  }
+
+  if (storage === 's3') {
+    if (
+      !value.S3_REGION ||
+      !value.S3_BUCKET ||
+      !value.S3_ACCESS_KEY_ID ||
+      !value.S3_SECRET_ACCESS_KEY
+    ) {
+      return 'S3 photo storage requires region, bucket and credentials';
+    }
+  }
+
+  try {
+    const url = new URL(value.PUBLIC_API_BASE_URL);
+    if (url.pathname !== '/' && url.pathname !== '') {
+      return 'PUBLIC_API_BASE_URL must be an HTTPS origin without a path';
+    }
+  } catch {
+    return 'PUBLIC_API_BASE_URL must be an HTTPS origin without a path';
+  }
+
+  return null;
+}

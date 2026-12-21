@@ -46,6 +46,25 @@ export interface Config {
   SMTP_PORT: number;
   SMTP_FROM: string;
 
+  RBAC_BOOTSTRAP_ADMIN_USER_ID?: string;
+
+  /**
+   * Public HTTPS origin used to build protected photo URLs.
+   */
+  PUBLIC_API_BASE_URL: string;
+
+  /**
+   * Photo object storage. Local disk is allowed only outside production.
+   */
+  PHOTO_STORAGE?: 'local' | 's3';
+  PHOTO_LOCAL_DIR?: string;
+  S3_ENDPOINT?: string;
+  S3_REGION?: string;
+  S3_BUCKET?: string;
+  S3_ACCESS_KEY_ID?: string;
+  S3_SECRET_ACCESS_KEY?: string;
+  S3_FORCE_PATH_STYLE?: boolean;
+
   /**
    * PostgreSQL database options
    */

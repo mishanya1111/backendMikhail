@@ -47,6 +47,30 @@ export function csrfRejected(): ForbiddenException {
   });
 }
 
+export function permissionDenied(): ForbiddenException {
+  return new ForbiddenException({
+    statusCode: 403,
+    code: 'permission_denied',
+    message: 'Permission denied',
+  });
+}
+
+export function ownershipDenied(): ForbiddenException {
+  return new ForbiddenException({
+    statusCode: 403,
+    code: 'ownership_denied',
+    message: 'Ownership denied',
+  });
+}
+
+export function authorizationUnavailable(): ServiceUnavailableException {
+  return new ServiceUnavailableException({
+    statusCode: 503,
+    code: 'authorization_unavailable',
+    message: 'Authorization unavailable',
+  });
+}
+
 export function tooManyRequests(retryAfterSeconds?: number): HttpException {
   return new HttpException(
     {

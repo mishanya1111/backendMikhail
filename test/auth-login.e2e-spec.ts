@@ -33,7 +33,10 @@ import { LoginFailureLimitService } from '../src/modules/auth/login-failure-limi
 import { AuthModule } from '../src/modules/auth/auth.module';
 import { User, UserStatus } from '../src/modules/users/entities/user.entity';
 
+import { Public } from '../src/modules/authorization/operation.declaration';
+
 @Controller('auth-test')
+@Public()
 class AuthProbeController {
   @Get('session')
   @UseGuards(AccessAuthGuard)
