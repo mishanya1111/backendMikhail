@@ -2,6 +2,7 @@ import { Test, TestingModule } from '@nestjs/testing';
 import { HealthCheckService, HealthIndicatorService } from '@nestjs/terminus';
 
 import { ConfigService } from '@/core/config/config.service';
+import { PHOTO_STORAGE } from '@/core/photos/photo-storage';
 import { RbacSnapshotService } from '@/modules/authorization/rbac-snapshot.service';
 import { RouteDeclarationService } from '@/modules/authorization/route-declaration.service';
 
@@ -60,6 +61,10 @@ describe('HealthService', () => {
         {
           provide: RbacSnapshotService,
           useValue: { isReady: () => true },
+        },
+        {
+          provide: PHOTO_STORAGE,
+          useValue: { ping: () => Promise.resolve(true) },
         },
       ],
     }).compile();

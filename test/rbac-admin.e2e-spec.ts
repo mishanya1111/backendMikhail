@@ -95,6 +95,10 @@ describe('RBAC admin (e2e)', () => {
       [USER_ROLE_ID, ADMIN_ROLE_ID],
     );
     await dataSource.query(
+      `DELETE FROM "rbac_permissions" WHERE "id" NOT IN ($1, $2)`,
+      [USERS_PERMISSION_ID, '44444444-4444-4444-8444-444444444444'],
+    );
+    await dataSource.query(
       'TRUNCATE TABLE "user_deletion_receipts", "user_roles", "login_attempts", "registration_attempts", "users" RESTART IDENTITY CASCADE',
     );
   });

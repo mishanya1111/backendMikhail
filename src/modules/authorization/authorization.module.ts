@@ -3,8 +3,11 @@ import { APP_GUARD, DiscoveryModule } from '@nestjs/core';
 
 import { TypeOrmModule } from '@nestjs/typeorm';
 
+import { PhotoStorageModule } from '../../core/photos/photo-storage.module';
 import { AuthModule } from '../auth/auth.module';
 import { User } from '../users/entities/user.entity';
+import { ProfileReadLimitService } from '../users/profile-read-limit.service';
+import { UserProfileService } from '../users/user-profile.service';
 import { UsersController } from '../users/users.controller';
 import { AuthorizationGuard } from './authorization.guard';
 import { RbacAdminController } from './rbac-admin.controller';
@@ -31,6 +34,7 @@ import { RouteDeclarationService } from './route-declaration.service';
   imports: [
     DiscoveryModule,
     AuthModule,
+    PhotoStorageModule,
     TypeOrmModule.forFeature([
       RbacPolicyState,
       RbacRole,
@@ -50,6 +54,8 @@ import { RouteDeclarationService } from './route-declaration.service';
     RbacAssignmentService,
     RbacAdminService,
     DeletionReceiptService,
+    ProfileReadLimitService,
+    UserProfileService,
     AuthorizationGuard,
     {
       provide: APP_GUARD,

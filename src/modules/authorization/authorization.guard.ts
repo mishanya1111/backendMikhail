@@ -1,4 +1,9 @@
-import { CanActivate, ExecutionContext, Injectable } from '@nestjs/common';
+import {
+  BadRequestException,
+  CanActivate,
+  ExecutionContext,
+  Injectable,
+} from '@nestjs/common';
 import { Reflector } from '@nestjs/core';
 import { FastifyRequest } from 'fastify';
 
@@ -16,6 +21,7 @@ import {
 } from '../auth/auth.errors';
 import { isPersistenceFailure } from '../auth/persistence.error';
 import { UserStatus } from '../users/entities/user.entity';
+import { isUserId, profileUserIdFromPath } from '../users/user-id';
 import { UsersService } from '../users/users.service';
 import {
   AUTHZ_METADATA,
@@ -66,6 +72,14 @@ export class AuthorizationGuard implements CanActivate {
       return true;
     }
 
+    const profileUserId = profileUserIdFromPath(req.method, req.url ?? '');
+    if (profileUserId !== null && !isUserId(profileUserId)) {
+      throw new BadRequestException({
+        statusCode: 400,
+        message: 'Invalid user id',
+      });
+    }
+
     const receiptHeader = declaration?.receipt;
     const receipt = receiptHeader
       ? readHeader(req.headers[receiptHeader])
@@ -100,6 +114,18 @@ export class AuthorizationGuard implements CanActivate {
       throw authorizationUnavailable();
     }
     if (decision === 'deny') {
+      if (profileUserId !== null) {
+        this.audit.log({
+          event: 'users.profile.read',
+          result: 'permission_denied',
+          requestId,
+          userId,
+          actorUserId: userId,
+          path: (req.url ?? '').split('?')[0],
+          operation,
+          category: 'users@read',
+        });
+      }
       throw permissionDenied();
     }
     return true;

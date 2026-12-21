@@ -32,6 +32,12 @@ export class User {
   })
   status: UserStatus;
 
+  @Column({ name: 'display_name', type: 'varchar', length: 80, nullable: true })
+  displayName: string | null;
+
+  @Column({ name: 'photo_key', type: 'varchar', length: 128, nullable: true })
+  photoKey: string | null;
+
   @CreateDateColumn({ name: 'created_at', type: 'timestamptz' })
   createdAt: Date;
 

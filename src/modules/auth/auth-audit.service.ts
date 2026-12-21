@@ -23,7 +23,11 @@ export interface AuthAuditEntry {
     | 'users'
     | 'rbac_version'
     | 'rbac_snapshot'
-    | 'route_configuration';
+    | 'route_configuration'
+    | 'storage'
+    | 'photo_mismatch'
+    | 'users@read'
+    | 'users@read_any';
   limit?: 'ip' | 'email_ip' | 'send';
   operation?: string;
   permission?: string;
@@ -31,6 +35,11 @@ export interface AuthAuditEntry {
   policyVersion?: string;
   entityType?: string;
   entityId?: string;
+  actorUserId?: string;
+  targetUserId?: string;
+  scope?: 'self' | 'foreign';
+  path?: string;
+  durationMs?: string;
 }
 
 @Injectable()
@@ -82,6 +91,21 @@ export class AuthAuditService {
     }
     if (entry.entityId) {
       payload.entityId = entry.entityId;
+    }
+    if (entry.actorUserId) {
+      payload.actorUserId = entry.actorUserId;
+    }
+    if (entry.targetUserId) {
+      payload.targetUserId = entry.targetUserId;
+    }
+    if (entry.scope) {
+      payload.scope = entry.scope;
+    }
+    if (entry.path) {
+      payload.path = entry.path;
+    }
+    if (entry.durationMs) {
+      payload.durationMs = entry.durationMs;
     }
 
     this.logger.log(JSON.stringify(payload));

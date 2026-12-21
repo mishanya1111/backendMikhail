@@ -26,6 +26,41 @@ export class UsersService {
     });
   }
 
+  findSafeProfile(
+    id: string,
+  ): Promise<Pick<
+    User,
+    | 'id'
+    | 'email'
+    | 'displayName'
+    | 'photoKey'
+    | 'status'
+    | 'createdAt'
+    | 'updatedAt'
+  > | null> {
+    return this.usersRepository.findOne({
+      where: { id },
+      select: {
+        id: true,
+        email: true,
+        displayName: true,
+        photoKey: true,
+        status: true,
+        createdAt: true,
+        updatedAt: true,
+      },
+    });
+  }
+
+  findPhotoState(
+    id: string,
+  ): Promise<Pick<User, 'id' | 'status' | 'photoKey'> | null> {
+    return this.usersRepository.findOne({
+      where: { id },
+      select: { id: true, status: true, photoKey: true },
+    });
+  }
+
   lockById(id: string): Promise<User | null> {
     return this.usersRepository.findOne({
       where: { id },
